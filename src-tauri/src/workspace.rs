@@ -9,7 +9,7 @@ use std::{
     collections::HashMap,
     sync::{Arc, Mutex},
 };
-use tauri::{Manager, State};
+use tauri::State;
 use workspace_service::{ServiceError, ServiceResult};
 
 #[cfg(test)]
@@ -350,13 +350,13 @@ impl WorkspaceState {
 #[tauri::command]
 pub fn workspace_default_vault(
     window: tauri::Window,
-    app: tauri::AppHandle,
+    _app: tauri::AppHandle,
 ) -> Result<String, Value> {
     if window.label() != "main" {
         return Err(Error::ScopeDenied.payload());
     }
-    app.path()
-        .app_local_data_dir()
+    std::env::current_exe()
+        .and_then(|executable| crate::storage_paths::data_root(&executable))
         .map(|path| path.join("knowledge-vault").to_string_lossy().into_owned())
         .map_err(|error| json!({"code":"PATH_ERROR","message":error.to_string()}))
 }

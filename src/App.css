@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./interface-styles.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -77,6 +78,7 @@
 }
 
 @theme inline {
+  --font-sans: "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -120,7 +122,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
   }
   button {
     @apply cursor-pointer;
@@ -207,15 +209,9 @@
     @apply mx-auto w-full max-w-4xl px-6 pt-6 pb-8;
   }
 
-  /* ===== 标题栏操作按钮 =====
-     作用在自有 <span> 上，非 shadcn 组件，故可收纳于此。
-     注意：标题栏里的 <Separator> 是 shadcn 组件，其样式在调用处平铺。
-  */
+  /* Titlebar interaction styles are specified on each button. */
   .titlebar-op {
-    @apply inline-flex h-full w-fit cursor-pointer items-center justify-center
-      px-2.5 py-0.5 transition-colors delay-0 duration-100 ease-in-out
-      hover:bg-neutral-200 dark:hover:bg-neutral-600
-      last:hover:bg-red-400 dark:last:hover:bg-red-600;
+    @apply inline-flex h-full w-fit cursor-pointer items-center justify-center px-2.5 py-0.5 transition-colors delay-0 duration-100 ease-in-out;
   }
   .titlebar-op-icon {
     @apply h-4 w-4 transition-all duration-100 ease-in-out;

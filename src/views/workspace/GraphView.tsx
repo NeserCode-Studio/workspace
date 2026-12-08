@@ -166,7 +166,7 @@ export default function GraphView({
       </div>
       <form
         id={scopeFormId}
-        className="flex flex-wrap items-center gap-2 [&_button]:h-8 [&_button]:min-h-8 [&_button]:text-xs [&_button]:sm:text-sm"
+        className="plan-graph-toolbar"
         onSubmit={(event) => {
           event.preventDefault();
           update({
@@ -177,7 +177,7 @@ export default function GraphView({
           });
         }}
       >
-        <Label className="flex-row items-center gap-2">
+        <Label className="plan-graph-inline-field flex-row">
           {w("图形")}
           <FormSelect
             aria-label={w("图形")}
@@ -282,6 +282,21 @@ export default function GraphView({
         >
           <RefreshCw size={16} aria-hidden="true" />
         </IconAction>
+        {snapshot && (
+          <div className="plan-graph-summary">
+            <p role="status" className="plan-muted">
+              {snapshot.nodes.length} {w("个实体、")}
+              {snapshot.edges.length} {w("条关系。")}
+            </p>
+            {Object.values(snapshot.truncated).some(Boolean) && (
+              <Hint>
+                {w(
+                  "已达到节点、关系或遍历上限，仅展示部分结构。请指定根实体缩小范围；隐藏部分不能视为不存在。"
+                )}
+              </Hint>
+            )}
+          </div>
+        )}
       </form>
       {error && (
         <Hint error>
@@ -304,17 +319,6 @@ export default function GraphView({
       )}
       {snapshot && (
         <>
-          <p role="status" className="plan-muted">
-            {snapshot.nodes.length} {w("个实体、")}
-            {snapshot.edges.length} {w("条关系。")}
-          </p>
-          {Object.values(snapshot.truncated).some(Boolean) && (
-            <Hint>
-              {w(
-                "已达到节点、关系或遍历上限，仅展示部分结构。请指定根实体缩小范围；隐藏部分不能视为不存在。"
-              )}
-            </Hint>
-          )}
           {!snapshot.nodes.length ? (
             <div className="plan-empty">
               <Network size={32} aria-hidden="true" />
@@ -330,7 +334,7 @@ export default function GraphView({
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-end gap-2 [&_button]:h-8 [&_button]:min-h-8 [&_button]:text-xs [&_button]:sm:text-sm [&_label]:w-32">
+              <div className="plan-graph-toolbar">
                 <Button
                   variant="outline"
                   aria-pressed={!list}
@@ -347,7 +351,7 @@ export default function GraphView({
                 </Button>
                 {!list && (
                   <>
-                    <Label>
+                    <Label className="plan-graph-inline-field flex-row">
                       {w("方向")}
                       <FormSelect
                         aria-label={w("方向")}

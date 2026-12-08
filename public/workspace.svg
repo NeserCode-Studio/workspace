@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>Workspace</title>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="#171A20"/>
+  <path d="M128 144h144l48 48v176H128V144Z" fill="#F4F6FA"/>
+  <path d="M272 144v48h48" fill="#B9C3D2"/>
+  <path d="M166 220h76M166 258h50M166 296h36" stroke="#171A20" stroke-width="18" stroke-linecap="round"/>
+  <path d="m262 296 92-58m-92 58 92 58" stroke="#45D5BA" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="262" cy="296" r="27" fill="#171A20" stroke="#45D5BA" stroke-width="14"/>
+  <circle cx="358" cy="236" r="28" fill="#45D5BA"/>
+  <circle cx="358" cy="356" r="28" fill="#45D5BA"/>
+</svg>

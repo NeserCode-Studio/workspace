@@ -32,6 +32,9 @@ dist-ssr
 .agents/
 .omo/
 
+# Portable runtime state beside an executable in the repository root
+/data/
+
 # Local Codex MCP configuration (machine-specific executable and vault paths)
 /.codex/config.toml
 

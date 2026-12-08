@@ -13,12 +13,19 @@ import { recordSettingChange } from "@/lib/settings-search";
 import { translateWorkspace } from "@/lib/workspace-i18n";
 import { FormSelect, Choice } from "./controls";
 import { Hint, IconAction } from "./feedback";
+import {
+  interfaceStyles,
+  setInterfaceStyle,
+  useInterfaceStyle,
+} from "@/lib/interface-style";
+import FontLicense from "@/components/framework/FontLicense";
 
 export default function GeneralSettings() {
   const w = useWorkspaceI18n();
   const { title, setTitle } = useContext(TitleContext);
   const { lang, setLang } = useI18n();
   const { theme, setThemeMode } = useThemeContext();
+  const style = useInterfaceStyle();
   const [draft, setDraft] = useState(title ?? "");
   const [autoComplete, setAutoComplete] = useLocalStorageState(
     "use-auto-complete",
@@ -84,6 +91,32 @@ export default function GeneralSettings() {
           <Choice value="light">{w("浅色")}</Choice>
           <Choice value="dark">{w("深色")}</Choice>
         </FormSelect>
+      </div>
+      <div className="plan-setting-row">
+        <Label htmlFor="interface-style">{w("界面风格")}</Label>
+        <FormSelect
+          id="interface-style"
+          aria-label={w("界面风格")}
+          value={style}
+          onValueChange={(value) => {
+            if (setInterfaceStyle(value)) {
+              recordSettingChange("style");
+              toast.success(w("界面风格已保存"));
+            } else {
+              toast.error(w("风格已应用，但无法保存到本机"));
+            }
+          }}
+        >
+          {interfaceStyles.map((item) => (
+            <Choice key={item.id} value={item.id}>
+              {item.label}
+            </Choice>
+          ))}
+        </FormSelect>
+      </div>
+      <div className="plan-setting-row">
+        <Label>{w("界面字体")}</Label>
+        <FontLicense />
       </div>
       <div className="plan-setting-row">
         <div className="flex items-center gap-1">

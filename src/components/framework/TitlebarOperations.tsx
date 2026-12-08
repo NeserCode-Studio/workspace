@@ -14,6 +14,8 @@ import { createLogger } from "@/lib/logger";
 const log = createLogger("Titlebar");
 
 const currentWindow = getCurrentWindow();
+const operationClass =
+  "titlebar-op h-full w-9 rounded-none p-0 hover:bg-neutral-200 hover:text-inherit dark:hover:bg-neutral-600";
 
 export function ThemeIcon() {
   const { theme } = useContext(ThemeContext);
@@ -105,7 +107,7 @@ export default function TitlebarOperations() {
             variant="ghost"
             size="icon"
             aria-label={t("Titlebar.operations.always-on-top.tooltip")}
-            className={alwaysOnTop ? "titlebar-op is-pinned" : "titlebar-op"}
+            className={[operationClass, alwaysOnTop ? "is-pinned" : ""].join(" ")}
             onClick={() => {
               const next = !alwaysOnTop;
               setAlwaysOnTop(next);
@@ -120,7 +122,7 @@ export default function TitlebarOperations() {
             variant="ghost"
             size="icon"
             aria-label={t("Titlebar.operations.theme.tooltip")}
-            className="titlebar-op"
+            className={operationClass}
             onClick={() => {
               setThemeMode(theme === "dark" ? "light" : "dark");
             }}
@@ -133,7 +135,7 @@ export default function TitlebarOperations() {
             variant="ghost"
             size="icon"
             aria-label={t("Titlebar.operations.minimize.tooltip")}
-            className="titlebar-op"
+            className={operationClass}
             onClick={() => {
               handleOperation("minimize");
             }}
@@ -156,7 +158,7 @@ export default function TitlebarOperations() {
                 ? "Titlebar.operations.restore.tooltip"
                 : "Titlebar.operations.maximize.tooltip"
             )}
-            className="titlebar-op"
+            className={operationClass}
             onClick={() => {
               void toggleMaximize().then(setMaximized);
             }}
@@ -169,7 +171,7 @@ export default function TitlebarOperations() {
             variant="ghost"
             size="icon"
             aria-label={t("Titlebar.operations.close.tooltip")}
-            className="titlebar-op"
+            className={`${operationClass} hover:bg-red-400 dark:hover:bg-red-600`}
             onClick={() => {
               handleOperation("close");
             }}

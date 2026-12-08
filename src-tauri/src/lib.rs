@@ -1,4 +1,5 @@
 mod desktop;
+mod storage_paths;
 mod tray_position;
 mod workspace;
 
@@ -68,7 +69,20 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            let root =
+                storage_paths::prepare_data_root(&std::env::current_exe()?).map_err(|error| {
+                    std::io::Error::other(format!(
+                        "无法写入程序目录下的 data 文件夹，请将软件移到可写目录后重试：{error}"
+                    ))
+                })?;
             desktop::setup(app)?;
+            let window_icon = Image::from_bytes(include_bytes!("../icons/128x128.png"))?;
+            for config in &app.config().app.windows {
+                tauri::WebviewWindowBuilder::from_config(app, config)?
+                    .icon(window_icon.clone())?
+                    .data_directory(root.join("webview"))
+                    .build()?;
+            }
             let icon = Image::from_bytes(include_bytes!("../icons/32x32.png"))
                 .expect("Failed to load tray icon");
 

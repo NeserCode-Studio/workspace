@@ -1,4 +1,10 @@
 export const workspaceEnglish: Record<string, string> = {
+  界面风格: "Interface style",
+  界面字体: "Interface font",
+  界面风格已保存: "Interface style saved",
+  "风格已应用，但无法保存到本机": "Style applied, but could not be saved locally",
+  字体许可: "Font license",
+  "字体许可加载失败": "Could not load font license",
   登记为待执行: "Register as pending",
   "Agent · 准备执行": "Agent · Prepare to start",
   "Agent 核对任务依据与前置依赖后开始执行；用户等待交付，无需切换状态来验收。":
@@ -194,6 +200,34 @@ export const workspaceEnglish: Record<string, string> = {
   上下文预览: "Context preview",
   会话交接: "Session handoff",
   接入指引: "Connection guide",
+  本地计划迁入项目库: "Move local plans into the project library",
+  "适用于 AGENTS.md 中的本地文件方案转为项目计划库方案。这是资料导入，不是 Vault 存储位置迁移；此指引不会自动读写文件或执行导入。":
+    "For switching from the local-file planning approach in AGENTS.md to the project library. This imports documents; it does not relocate a Vault. This guide does not automatically read or write files or run an import.",
+  "用户：确认目标与读取范围": "User: confirm the target and read scope",
+  "确认改用项目计划库、目标项目及允许读取的本地目录。向 Agent 提供项目连接，从 .agent/plan.md 开始；未确认前只整理方案，不写入或切换。":
+    "Confirm the switch to the project library, the target project, and the local directories the agent may read. Provide the project connection and start from .agent/plan.md. Before confirmation, prepare a proposal only; do not write or switch.",
+  "Agent：盘点本地计划": "Agent: inventory local plans",
+  "按主计划索引读取当前分计划、任务、依赖和验收证据，区分现行内容、历史归档与临时产物。列出来源路径、拟用文档 ID、类型、用途及关系映射；不导入缓存、凭证或无关文件。":
+    "Follow the main plan index to read current sub-plans, tasks, dependencies, and acceptance evidence. Separate active content, archives, and temporary artifacts. List source paths, proposed document IDs, kinds, retrieval purposes, and relation mappings. Exclude caches, credentials, and unrelated files.",
+  "Agent：比较并提交迁入方案": "Agent: compare and propose the import",
+  "读取 project_bootstrap、agent_guide 的 planning 专题及目标库当前资料、任务和相关批注。按 ID 与正文核对重复和冲突，将新增、保留、修订及暂不迁入项交给用户确认；旧文件不覆盖库内新修订。":
+    "Read project_bootstrap, the planning topic of agent_guide, and current target documents, tasks, and relevant annotations. Compare IDs and content for duplicates and conflicts. Ask the user to confirm additions, retained content, revisions, and exclusions. Old files must not overwrite newer library revisions.",
+  "确认后：按权限导入": "After confirmation: import within permissions",
+  "方案确认后，Agent 通过授权 MCP 增量写入；或准备导入清单，由用户在“存储与维护”选择“按清单导入项目资料”并核对预览。按当前权限处理提案和高风险审批，保留版本校验、幂等键及来源；旧文本的“已完成”不能伪造人工验收。":
+    "After proposal confirmation, the agent writes incremental changes through authorized MCP tools, or prepares a manifest for the user to preview with Import project documents from manifest in Storage & maintenance. Follow proposal and high-risk approval requirements; preserve revision checks, idempotency keys, and provenance. A local completed label cannot establish human acceptance.",
+  "Agent：回读并核对结果": "Agent: read back and verify",
+  "逐项核对回执、正文、任务、依赖、固定证据引用与资料用途。分批导入可能部分成功，中断时核对已完成批次后续作，不重复创建。记录未迁入项和冲突，保存一份交接；未核验完成不得宣称迁移成功。":
+    "Verify receipts, document bodies, tasks, dependencies, pinned evidence references, and retrieval purposes. Multi-batch imports can partially succeed; check completed batches before resuming, without creating duplicates. Record exclusions and conflicts in one handoff. Do not claim migration success before verification is complete.",
+  "用户确认后：切换权威来源":
+    "After user confirmation: switch the source of truth",
+  "用户确认迁入结果后，再将 AGENTS.md 的计划方案记录为项目计划库，.agent/plan.md 改为项目 ID、连接方式、主计划 ID 和本地证据索引。保留旧计划与证据，不自动删除；此后只维护库内计划，不再双份更新。":
+    "After the user confirms the import results, record the project-library approach in AGENTS.md and reduce .agent/plan.md to the project ID, connection method, main plan ID, and local evidence index. Retain old plans and evidence without automatic deletion. Maintain plans only in the library thereafter, not in two places.",
+  "请按以下流程将本项目本地计划迁入当前连接的项目库。先仅做只读盘点与差异方案，等待我确认后再写入；不要启动 Vault 迁移作业。":
+    "Follow this process to import this project's local plans into the connected project library. First perform only a read-only inventory and prepare a comparison proposal; wait for my confirmation before writing. Do not start a Vault relocation job.",
+  复制迁移指令: "Copy migration instructions",
+  迁移指令已复制: "Migration instructions copied",
+  "复制失败，请从本页选取迁移步骤":
+    "Copy failed. Select the migration steps on this page instead.",
   "任务 ID（与问题至少填写一项）": "Task ID (provide this or a question)",
   "已登记执行记录的 TASK-001": "TASK-001 with an execution record",
   检索问题: "Question",

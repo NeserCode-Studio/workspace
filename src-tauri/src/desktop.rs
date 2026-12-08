@@ -530,9 +530,10 @@ pub fn service_mode() -> bool {
 }
 
 pub fn setup(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let executable = std::env::current_exe()?;
     let controller = app
         .state::<DesktopState>()
-        .initialize(app.path().app_local_data_dir()?, std::env::current_exe()?)?;
+        .initialize(crate::storage_paths::data_root(&executable)?, executable)?;
     if controller.preferences()?.start_service_with_app {
         tauri::async_runtime::spawn(async move {
             let _ = controller.control("start").await;

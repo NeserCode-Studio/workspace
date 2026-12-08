@@ -22,6 +22,7 @@ import HandoffCard from "./HandoffCard";
 import Handoffs from "./Handoffs";
 import useOperation from "./useOperation";
 import MarkdownContent from "./MarkdownContent";
+import LocalPlanMigrationGuide from "./LocalPlanMigrationGuide";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export default function AgentView({
@@ -426,6 +427,7 @@ export default function AgentView({
                 "stdio 不占用网络端口。此页面不会改动客户端配置或 AGENTS.md。完整启动配置见 README。"
               )}
             </p>
+            <LocalPlanMigrationGuide />
           </section>
         </TabsContent>
       </Tabs>

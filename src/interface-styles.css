@@ -1,0 +1,137 @@
+@font-face {
+  font-family: "HarmonyOS Sans SC";
+  src: url("/fonts/harmonyos-sans-sc/HarmonyOS_Sans_SC_Regular.ttf")
+    format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "HarmonyOS Sans SC";
+  src: url("/fonts/harmonyos-sans-sc/HarmonyOS_Sans_SC_Medium.ttf")
+    format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "HarmonyOS Sans SC";
+  src: url("/fonts/harmonyos-sans-sc/HarmonyOS_Sans_SC_Bold.ttf")
+    format("truetype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Runtime adaptations for the existing Radix components, not registry replacements. */
+html[data-interface-style="vega"] {
+  --style-control-radius: 6px;
+  --style-panel-radius: 8px;
+  --style-field-fill: transparent;
+  --style-shadow: 0 1px 2px #0000000d;
+}
+html[data-interface-style="nova"] {
+  --style-control-radius: 8px;
+  --style-panel-radius: 8px;
+  --style-field-fill: transparent;
+  --style-shadow: none;
+}
+html[data-interface-style="maia"] {
+  --style-control-radius: 24px;
+  --style-panel-radius: 8px;
+  --style-field-fill: color-mix(in oklab, var(--input) 30%, transparent);
+  --style-shadow: none;
+}
+html[data-interface-style="lyra"] {
+  --style-control-radius: 0px;
+  --style-panel-radius: 0px;
+  --style-field-fill: transparent;
+  --style-shadow: none;
+}
+html[data-interface-style="mira"] {
+  --style-control-radius: 6px;
+  --style-panel-radius: 8px;
+  --style-field-fill: color-mix(in oklab, var(--input) 20%, transparent);
+  --style-shadow: none;
+}
+html[data-interface-style="luma"] {
+  --style-control-radius: 24px;
+  --style-panel-radius: 8px;
+  --style-field-fill: color-mix(in oklab, var(--input) 50%, transparent);
+  --style-shadow: 0 4px 12px #00000014;
+}
+html[data-interface-style="rhea"] {
+  --style-control-radius: 16px;
+  --style-panel-radius: 8px;
+  --style-field-fill: color-mix(in oklab, var(--input) 50%, transparent);
+  --style-shadow: 0 2px 6px #00000014;
+}
+html[data-interface-style="sera"] {
+  --style-control-radius: 0px;
+  --style-panel-radius: 0px;
+  --style-field-fill: transparent;
+  --style-shadow: none;
+}
+
+html[data-interface-style]:not([data-interface-style="new-york"]) {
+  & [data-slot="button"]:not(.titlebar-op),
+  & [data-slot="input"],
+  & [data-slot="textarea"],
+  & [data-slot="select-trigger"],
+  & [data-slot="tabs-list"],
+  & [data-slot="tabs-trigger"],
+  & [data-slot="toggle"] {
+    border-radius: var(--style-control-radius);
+  }
+  & [data-slot="input"],
+  & [data-slot="textarea"],
+  & [data-slot="select-trigger"] {
+    background-color: var(--style-field-fill);
+    box-shadow: var(--style-shadow);
+  }
+  & [data-slot="dialog-content"],
+  & [data-slot="alert-dialog-content"],
+  & [data-slot="popover-content"],
+  & [data-slot="dropdown-menu-content"],
+  & [data-slot="select-content"],
+  & [data-slot="card"] {
+    border-radius: var(--style-panel-radius);
+  }
+}
+
+html:is(
+  [data-interface-style="nova"],
+  [data-interface-style="lyra"],
+  [data-interface-style="mira"],
+  [data-interface-style="rhea"]
+) {
+  & [data-slot="button"]:not(.titlebar-op):not(:has(svg:only-child)),
+  & [data-slot="input"],
+  & [data-slot="select-trigger"] {
+    max-height: 32px;
+  }
+}
+html[data-interface-style="mira"] {
+  & [data-slot="button"]:not(.titlebar-op):not(:has(svg:only-child)),
+  & [data-slot="input"],
+  & [data-slot="select-trigger"] {
+    max-height: 28px;
+    font-size: 12px;
+  }
+}
+html[data-interface-style="sera"] {
+  & [data-slot="input"]:not([aria-invalid="true"]),
+  & [data-slot="textarea"]:not([aria-invalid="true"]) {
+    border-color: transparent;
+    border-bottom-color: var(--input);
+  }
+  & [data-slot="button"]:not(.titlebar-op) {
+    font-weight: 600;
+  }
+  & [data-slot="tabs-list"] {
+    background: transparent;
+  }
+  & [data-slot="tabs-trigger"][data-state="active"] {
+    box-shadow: inset 0 -2px var(--foreground);
+  }
+}

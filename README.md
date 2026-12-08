@@ -88,7 +88,26 @@ stdio MCP ───┘
 
 ## 开发与验证
 
+当前版本为 `1.0.0-beta.1`，应用标识为 `io.ncs.workspace`。软件设置提供 New York
+及八种适配风格，与浅色/深色主题独立保存；统一使用随软件打包的 HarmonyOS Sans SC，
+字体原始许可可在常规设置中离线查看。SVG 图标源文件为 `public/workspace.svg`。
+
+### 便携存储
+
+软件默认将运行数据放在可执行文件旁的 `data/`：`desktop.json` 保存桌面设置，
+`service/` 保存服务注册、作业和凭证，`knowledge-vault/` 是新建库的默认位置，
+`webview/` 保存界面偏好、草稿及浏览器缓存。工作目录不会影响这些路径。
+程序目录必须可写；无法写入时启动报错，不会回退到 AppData。调试运行同样使用调试可执行文件旁的 `data/`。
+
+Windows 安装配置采用当前用户 NSIS 安装，不要求全用户安装。便携使用时保留程序及整个
+`data/` 目录，并在复制前退出软件和独立服务。旧版 AppData 数据不会自动迁移、删除或合并；
+已有外部库位置、绝对路径注册和开机启动路径不会自动重定位。凭证仍受 Windows DPAPI
+保护，跨账户或跨机器使用需要重新接入授权，不能仅靠复制目录恢复凭证。
+
 需使用已有 pnpm/Node、Rust 与 Tauri Windows 开发环境。安装依赖、启动开发服务器、构建安装包、分支和提交须遵循项目 AGENTS.md 与当前授权。
+
+Windows 开发重编译前请先停止独立 Agent 服务：服务与桌面共用可执行文件，仅退出
+主窗口不会释放文件占用，可能导致 Cargo 替换可执行文件时出现“拒绝访问”。
 
 ```powershell
 pnpm exec tsc -p tsconfig.app.json --noEmit

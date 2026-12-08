@@ -49,7 +49,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app-template"
-version = "0.1.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "plan-core",
  "serde",
@@ -2814,7 +2814,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "plan-core"
-version = "0.1.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "reqwest 0.12.28",
  "rusqlite",
@@ -5489,7 +5489,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "workspace-service"
-version = "0.1.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "plan-core",
  "rusqlite",

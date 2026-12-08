@@ -224,7 +224,8 @@ export default function ReadingLayout({
                         key={`${heading.title}:${heading.occurrence}`}
                         variant="ghost"
                         size="sm"
-                        className="h-auto min-h-8 justify-start text-left whitespace-normal"
+                        className="h-8 w-full min-w-0 justify-start overflow-hidden text-left"
+                        title={heading.title || w("未命名章节")}
                         style={{ paddingLeft: 8 + (heading.level - 1) * 10 }}
                         onClick={() => {
                           const next = new URLSearchParams(params);
@@ -241,7 +242,9 @@ export default function ReadingLayout({
                           if (element) jumpToHeading(element, true);
                         }}
                       >
-                        {heading.title || w("未命名章节")}
+                        <span className="min-w-0 truncate">
+                          {heading.title || w("未命名章节")}
+                        </span>
                       </Button>
                     ))}
                     {!headings.length && (

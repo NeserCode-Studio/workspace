@@ -2,6 +2,14 @@ import { useSyncExternalStore } from "react";
 
 export const settingsFeatures = [
   {
+    id: "style",
+    target: "interface-style",
+    section: "general",
+    label: "界面风格",
+    keywords:
+      "style preset 风格 外观 New York Vega Nova Maia Lyra Mira Luma Rhea Sera 字体 鸿蒙 HarmonyOS",
+  },
+  {
     id: "title",
     target: "window-title",
     section: "general",
