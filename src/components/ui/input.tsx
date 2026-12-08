@@ -1,8 +1,10 @@
-import * as React from "react"
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
+import { useCompositionInput } from "@/composables/useCompositionInput";
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  const composition = useCompositionInput<HTMLInputElement>(props);
   return (
     <input
       type={type}
@@ -14,8 +16,9 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className
       )}
       {...props}
+      {...composition}
     />
-  )
+  );
 }
 
-export { Input }
+export { Input };

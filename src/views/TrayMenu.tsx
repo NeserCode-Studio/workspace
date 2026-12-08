@@ -1,105 +1,138 @@
-import { useContext, useEffect, useCallback, useRef } from "react";
-import { getCurrentWindow, PhysicalSize } from "@tauri-apps/api/window";
-
-import { useI18n } from "@/composables";
-import { ThemeContext } from "@/contexts/theme";
+import { useWorkspaceI18n } from "@/composables/useWorkspaceI18n";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
+import { toast } from "sonner";
+import { Hint } from "./workspace/feedback";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import {
+  Activity,
+  FolderKanban,
+  LogOut,
+  Pause,
+  Play,
+  RefreshCw,
+  Settings,
+  Square,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { WindowUtils } from "@/lib/window.utils";
-
-import { Info, Settings, LogOut } from "lucide-react";
-
-type MenuAction = "about" | "settings" | "quit";
-
-const menuItems: { action: MenuAction; icon: typeof Info; labelKey: string }[] = [
-  { action: "about", icon: Info, labelKey: "Tray.menu.about" },
-  { action: "settings", icon: Settings, labelKey: "Tray.menu.settings" },
-  { action: "quit", icon: LogOut, labelKey: "Tray.menu.quit" },
-];
+import { desktop, service, getServiceStateLabels } from "@/lib/desktop-api";
+import { errorText } from "@/lib/plan-api";
+import { useServiceStatus } from "./workspace/useServiceStatus";
 
 export default function TrayMenu() {
-  const { t } = useI18n();
-  const { theme } = useContext(ThemeContext);
-  const trayWin = useRef(getCurrentWindow());
-  const menuRef = useRef<HTMLDivElement>(null);
-
+  const w = useWorkspaceI18n();
+  const { status, refresh } = useServiceStatus();
+  const [busy, setBusy] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    let lastHeight = 0;
+    const resize = () => {
+      const height = Math.ceil(node.getBoundingClientRect().height);
+      if (height === lastHeight || height <= 0) return;
+      lastHeight = height;
+      void desktop("tray_layout", { height }).catch(() => {
+        lastHeight = 0;
+      });
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
-    const win = trayWin.current;
-    win.hide();
-
-    if (menuRef.current) {
-      const h = menuRef.current.scrollHeight;
-      if (h > 0) win.setSize(new PhysicalSize(220, h));
-    }
-
-    const onBlur = () => { win.hide(); };
-    window.addEventListener("blur", onBlur);
-
-    const unlisten = win.onFocusChanged((focused) => {
-      if (!focused) onBlur();
+    const win = getCurrentWindow();
+    const subscription = win.onFocusChanged(({ payload }) => {
+      if (!payload) void win.hide();
+      else void refresh();
     });
     return () => {
-      window.removeEventListener("blur", onBlur);
-      unlisten.then((fn) => fn?.());
+      void subscription.then((unlisten) => unlisten());
     };
-  }, []);
-
-  const handleAction = useCallback(async (action: MenuAction) => {
-    const win = trayWin.current;
-    switch (action) {
-      case "about": {
-        const mainWin = await WindowUtils.getWindowByLabel("main");
-        if (mainWin) await mainWin.emit("navigate", "/about");
-        await WindowUtils.showAndFocus("main");
-        break;
-      }
-      case "settings": {
-        const mainWin = await WindowUtils.getWindowByLabel("main");
-        if (mainWin) await mainWin.emit("navigate", "/settings");
-        await WindowUtils.showAndFocus("main");
-        break;
-      }
-      case "quit": {
-        await WindowUtils.windowsQuit();
-        break;
-      }
+  }, [refresh]);
+  async function open(path: string) {
+    const main = await WindowUtils.getWindowByLabel("main");
+    if (main) await main.emit("navigate", path);
+    await WindowUtils.showAndFocus("main");
+    await getCurrentWindow().hide();
+  }
+  async function control(action: string) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (action === "pause")
+        await service("pause", { paused: status?.state !== "write_paused" });
+      else await desktop("control", { action });
+      await refresh();
+    } catch (error) {
+      toast.error(errorText(error));
+    } finally {
+      setBusy(false);
     }
-    await win.hide();
-  }, []);
-
+  }
+  const running = !!status && status.state !== "stopped";
   return (
-    <div
-      ref={menuRef}
-      className={`w-full select-none ${
-        theme === "dark" ? "bg-[#1e1e1e] text-[#cccccc]" : "bg-white text-[#333333]"
-      }`}
-      style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}
-    >
-      <div className="py-1">
-        {menuItems.map((item, index) => {
-          const Icon = item.icon;
-          const isLast = index === menuItems.length - 1;
-          return (
-            <div key={item.action}>
-              <button
-                onClick={() => handleAction(item.action)}
-                className={`flex items-center gap-3 w-full px-3 py-2 text-sm transition-colors ${
-                  theme === "dark"
-                    ? "hover:bg-[#264f78] hover:text-white"
-                    : "hover:bg-[#e8f0fe] hover:text-[#1a73e8]"
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{t(item.labelKey)}</span>
-              </button>
-              {index === 0 && !isLast && (
-                <div
-                  className={`mx-3 my-1 h-px ${
-                    theme === "dark" ? "bg-[#333333]" : "bg-[#e0e0e0]"
-                  }`}
-                />
-              )}
-            </div>
-          );
-        })}
+    <div ref={root} className="bg-popover text-popover-foreground border p-2">
+      <div className="flex items-center justify-between px-2 py-2 text-sm">
+        <span className="font-medium">Workspace</span>
+        <Hint>{w("退出桌面后 Agent 服务继续运行。")}</Hint>
+        <span className="text-muted-foreground text-xs">
+          {status ? getServiceStateLabels()[status.state] : w("连接中")}
+        </span>
+      </div>
+      <Separator />
+      <div className="grid gap-0.5 py-1 [&>button]:h-8 [&>button]:justify-start [&>button]:text-sm">
+        <Button variant="ghost" onClick={() => void open("/projects")}>
+          <FolderKanban />
+          {w("项目中心")}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={busy || running || !status}
+          onClick={() => void control("start")}
+        >
+          <Play />
+          {w("启动服务")}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={busy || !running}
+          onClick={() => void control("stop")}
+        >
+          <Square />
+          {w("停止服务")}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={busy || !running}
+          onClick={() => void control("restart")}
+        >
+          <RefreshCw />
+          {w("重启服务")}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={busy || !running}
+          onClick={() => void control("pause")}
+        >
+          <Pause />
+          {status?.state === "write_paused" ? w("恢复写入") : w("暂停写入")}
+        </Button>
+        <Button variant="ghost" onClick={() => void open("/services")}>
+          <Activity />
+          {w("服务详情")}
+        </Button>
+        <Button variant="ghost" onClick={() => void open("/settings/startup")}>
+          <Settings />
+          {w("软件设置")}
+        </Button>
+        <Separator />
+        <Button variant="ghost" onClick={() => void desktop("quit")}>
+          <LogOut />
+          {w("退出桌面软件")}
+        </Button>
       </div>
     </div>
   );

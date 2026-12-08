@@ -1,12 +1,26 @@
 import ReactDOM from "react-dom/client";
-import { App } from "./App";
-import React from "react";
-import { BrowserRouter } from "react-router";
+import React, { lazy, Suspense } from "react";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import {
+  StartupError,
+  StartupLoading,
+} from "./components/framework/StartupStatus";
+
+const App = lazy(() => import("./App").then(({ App }) => ({ default: App })));
+const router = createBrowserRouter([
+  {
+    path: "*",
+    element: (
+      <Suspense fallback={<StartupLoading />}>
+        <App />
+      </Suspense>
+    ),
+    errorElement: <StartupError />,
+  },
+]);
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </React.StrictMode>
 );

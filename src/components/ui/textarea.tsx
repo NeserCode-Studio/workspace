@@ -1,8 +1,10 @@
-import * as React from "react"
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
+import { useCompositionInput } from "@/composables/useCompositionInput";
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  const composition = useCompositionInput<HTMLTextAreaElement>(props);
   return (
     <textarea
       data-slot="textarea"
@@ -11,8 +13,9 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
         className
       )}
       {...props}
+      {...composition}
     />
-  )
+  );
 }
 
-export { Textarea }
+export { Textarea };

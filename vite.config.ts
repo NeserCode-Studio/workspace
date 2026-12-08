@@ -20,19 +20,19 @@ export default defineConfig(async () => ({
   clearScreen: false,
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
-    port: 8888,
+    port: 8891,
     strictPort: true,
     host: host || false,
     hmr: host
       ? {
           protocol: "ws",
           host,
-          port: 8889,
+          port: 8892,
         }
       : undefined,
     watch: {
-      // 3. tell vite to ignore watching `src-tauri`
-      ignored: ["**/src-tauri/**"],
+      // Rust outputs and local vaults can contain files locked by other processes.
+      ignored: ["**/src-tauri/**", "**/.agent/**", "**/target/**"],
     },
   },
 }));

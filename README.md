@@ -1,227 +1,114 @@
-<div align="center">
+# 项目计划与设计知识库
 
-# app-template
+面向 Windows 的项目资料与 Agent 协作桌面软件。正文保存为不可变 Markdown，SQLite 保存修订、关系、任务、检索索引和审阅记录。项目在普通项目中心管理，没有本项目专用模式。
 
-**Tauri 2 + React 19 桌面应用开发模板**
+截至 2026-12-08，第二版重设计 R0–R5 已在软件内完成人工验收。内核、独立服务、MCP 适配器、桌面交互、正式迁移及普通项目导入均已核验；本项目已通过新服务接入迁移后的知识库。安装包构建与发布不在本轮完成范围内。
 
-开箱即用的桌面应用骨架 —— 窗口管理、系统托盘、命令面板、设置中心、多语言、主题切换，一次配好，直接写业务。
+保留事项：服务相对历史直连仍有性能额外开销，现有对照不是同版本 A/B；恢复验证来自隔离演练，未对生产库做破坏性恢复测试。旧源目录继续保留，其中有一个无历史引用的孤立正文未复制到迁移目标，不应据此删除旧目录。
 
-[![Tauri](https://img.shields.io/badge/Tauri-2-blue?style=flat-round&logo=tauri&logoColor=white)](https://tauri.app)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-round&logo=react&logoColor=black)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=flat-round&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-round&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-round)](LICENSE)
+## 运行结构
 
-</div>
-
----
-
-## 特性
-
-| | |
-| --- | --- |
-| **双窗口架构** | 主窗口 + 托盘弹窗，同一 bundle 按窗口标签分流 |
-| **无边框标题栏** | Windows 风格原生菜单（转到 / 编辑 / 帮助），标题栏可拖拽 |
-| **系统托盘** | 托盘图标 + 自绘弹出菜单，左键显隐主窗口、右键唤出菜单 |
-| **命令面板** | `⌘K` / `Ctrl+K` 唤起，支持模糊搜索与快捷键提示 |
-| **设置中心** | 通用设置项组件（输入框 / 下拉 / 开关），内置搜索与修改记录 |
-| **主题切换** | 亮色 / 暗色，跟随系统，用户手动选择后不再自动跟随 |
-| **国际化** | 中英双语，语言可运行时切换 |
-| **生命周期钩子** | 阶段化的启动 / 挂载 / 就绪钩子，业务初始化有明确落点 |
-| **跨窗口通信** | Rust ↔ 前端双向事件通道，托盘可直接唤起主窗口功能 |
-
-技术底座：**Tauri 2** · **React 19** · **TypeScript** · **Tailwind CSS 4** · **shadcn/ui** · **Radix UI** · **Rust**
-
----
-
-## 快速开始
-
-### 环境要求
-
-- Node.js ≥ 18
-- pnpm ≥ 9
-- Rust（stable）
-- Tauri 平台依赖（Linux 需 `webkit2gtk` 等，详见[官方文档](https://tauri.app/start/prerequisites/)）
-
-### 安装与启动
-
-```bash
-# 安装前端依赖
-pnpm install
-
-# 启动开发环境（自动编译 Rust，首次较慢）
-pnpm tauri dev
+```text
+桌面管理端 ──┐
+             ├─ 当前用户的 Named Pipe ─ 独立 Agent 服务 ─ 注册项目 / Vault
+stdio MCP ───┘
 ```
 
-### 构建
+- `crates/plan-core`：修订、CAS、幂等事务、检索、版本化关系、冻结意图、审批与人工验收。
+- `crates/workspace-service`：当前用户常驻进程、项目注册、受限凭证、活动记录、维护和导入作业。
+- `crates/plan-mcp`：stdio 适配器，只通过服务访问项目；服务不可达时报错。
+- `src-tauri` / `src`：服务管理、系统集成、紧凑 shadcn/ui 界面与路由状态。
 
-```bash
-pnpm tauri build     # 生成安装包
-pnpm build           # 仅构建前端
+服务不是管理员 Windows Service。关闭或退出桌面不会停止它；在“服务”页可启动、停止、重启或暂停写入。停止先排空已接纳工作，超时会保持运行并返回原因，不强杀进程。服务重启后，排队作业暂停、执行中作业标为中断，需要用户明确续作。
+
+## 日常入口
+
+从“项目中心”创建项目、注册已有项目或打开仓库绑定。改名保留稳定身份；归档暂停该项目写入；移除注册撤销 Agent 凭证并保留磁盘资料。迁移另行执行。
+
+项目页提供资料、任务、关系图、审批、活动、搜索及设置。长正文、完整修订比较、审阅和维护作业使用独立路由；短表单使用 Dialog，摘要使用 HoverCard/Tooltip。关系图与表格读取同一快照，使用 React Flow 与 Dagre；Markdown 图使用 Mermaid。
+
+进入服务或软件设置后保留当前项目选择；收缩侧栏仍可直接切换项目。主要列表使用相对列宽、单行工具栏、图标操作及分页；侧栏和表格使用 ScrollArea，操作结果通过 Toaster 提示。注册已有项目会自动读取所选知识库，并在单个选择框显示名称与 ID。路径控件支持 Windows 原生选择，备份等新的目标路径通过原生保存对话框指定名称，实际创建仍在确认作业后执行。
+
+“软件设置 → 常规”保留窗口标题、语言、表单自动补全，增加主题入口。Tabs 同行右侧的搜索图标打开带最近搜索、最近修改的功能检索 Combobox，选中后定位到对应设置。工作区、服务、项目设置、审阅、图形标签和托盘支持简体中文/English；日期跟随界面语言。切换语言保留当前输入和路由状态，项目名称、正文、ID、路径及协议字段保持原值。托盘窗口按内容逻辑高度调整，并按目标屏幕 DPI 定位，不从原生窗口尺寸反推，避免重复打开累积放大。原生路径选择新增 Tauri dialog 插件，开发环境更新后需完整重启桌面进程才能加载；前端热更新不会加载新原生插件。本轮界面、路由恢复、多屏 DPI 和原生选择器已由用户实测确认，具体范围以各阶段固定证据为准。
+
+“软件设置 → 启动与窗口”的开关相互独立：
+
+| 设置               | 默认值 | 行为                                                     |
+| ------------------ | ------ | -------------------------------------------------------- |
+| 随软件启动服务     | 开     | 软件启动时按需启动一次；手动停止后，刷新或重连不拉起服务 |
+| 开机启动           | 关     | 登录 Windows 后启动桌面，是否启动服务由上一开关决定      |
+| 关闭窗口后保留托盘 | 开     | 关闭主窗口隐藏到托盘；“退出桌面”退出管理端               |
+| 启动时恢复上次页面 | 关     | 关闭时进入项目中心；开启时恢复合法的上次路由             |
+
+页面保存筛选、分页、阅读位置和图形视口。主要列表支持保存列宽；正文和固定修订支持目录显隐、宽度及章节定位。正文、任务、关系和审阅意见草稿按稳定项目身份保存到本机。恢复不会提交或批准；正文基线变化时须比较、整理后重新保存。验收通过判断和批准确认不从草稿恢复。搜索条件可恢复，查询由用户触发，避免恢复时意外调用模型。
+
+## Agent 接入与写入
+
+任务详情按阶段显示当前责任人和下一步。Agent 负责执行、关联各项固定证据并提交待验收；用户从“审阅交付”逐项核对正文，勾选确认后一次保存完成，无需补走执行状态。“退回 Agent 修改”要求填写原因，恢复执行；前置依赖失效时记录阻塞。证据缺失、过期或未逐项确认会阻止完成。证据选择支持任务直接关系优先、按最近修订排序、累积加载搜索及关联前预览。本轮 R0–R5 已按该流程完成交付和软件内人工验收。
+
+在项目“权限与保护”页创建限定类别的 Agent 凭证。凭证文件通过 Windows DPAPI 保护；不要将桌面管理凭证交给 Agent。客户端使用页面返回的凭证路径与项目 ID：
+
+```powershell
+.\plan-mcp.exe serve --credential "<Agent 凭证文件>" --project "<项目 ID>"
 ```
 
-### 其他命令
+可用 `--allow-operations document,task,relation,annotation,proposal,handoff,index` 进一步收窄客户端能力；`none` 表示只读。实际权限由服务核验，客户端参数不能扩大权限。旧 `--vault`、`--write` 直连命令不再是正式入口。
 
-| 命令 | 说明 |
-| --- | --- |
-| `pnpm dev` | 启动前端开发服务器（端口 8888） |
-| `pnpm preview` | 预览前端构建产物 |
-| `pnpm lint` | ESLint 检查 |
-| `pnpm format` | Prettier 格式化 |
+普通新增、正文修订和普通关系通过冻结意图、版本核验和幂等回执执行。批量破坏、受保护资料等极高风险变更进入软件审批；批准绑定载荷、发起者、策略和当前基线，过期、撤销、变更或重复消费不会变成新授权。重要约束/决策与人工验收另有保护，Agent 不能自批、自行完成须人工确认的验收。
 
-> 浏览器环境下界面可渲染，但托盘、跨窗口、原生能力不可用 —— 这些需 `pnpm tauri dev` 验证。
+`accepted` 资料可以有后续普通正文修订；当前正文修订与最后人工确认修订独立显示。关系依据绑定固定修订，资料变化可使依据过期，不能将旧证据默认为最新证据。来源路径仅用于追踪，不授权后台覆盖或自动同步。
 
----
+## 维护与普通导入
 
-## 项目结构
+项目“存储与绑定”管理仓库绑定、审计、索引、备份、恢复、迁移和按清单导入。流程为：准备固定计划 → 查看差异与影响 → 明确执行 → 回执与回读。恢复写入新的目标目录；迁移复制同一 Vault 的全部项目、升级和审计后切换注册位置，保留原目录。
 
-```
-src/
-├── main.tsx              # 入口
-├── App.tsx               # 根组件：路由装配、Context、跨窗口事件、生命周期触发
-├── App.css               # 设计令牌 + 组件类
-│
-├── components/
-│   ├── framework/        # 框架组件
-│   │   ├── Titlebar*         # 无边框标题栏
-│   │   ├── CommandDialog     # 命令面板
-│   │   ├── SettingsDialog    # 设置弹窗
-│   │   ├── AboutDialog       # 关于弹窗
-│   │   └── Tooltip
-│   └── ui/               # shadcn/ui 组件库
-│
-├── views/                # 页面
-│   ├── Home / Software / Framework
-│   └── TrayMenu          # 托盘菜单
-│
-├── composables/          # 业务 Hook
-│   ├── useTheme          # 主题
-│   ├── useI18n           # 国际化
-│   ├── useToast          # 轻提示
-│   └── useSuperCommand   # 命令注册表
-│
-├── contexts/             # 全局 Context
-├── lifecycle/            # 生命周期总线（阶段：mount / ready）
-├── lib/                  # 工具与资源
-│   ├── i18n.resource.ts  # 中英文案表
-│   ├── window.utils.ts   # 窗口工具
-│   ├── editor.actions.ts # 编辑命令
-│   ├── logger.ts         # 日志模块
-│   └── utils.ts          # cn()
-└── shared/               # 共享类型
+导入 JSON 版本 1：
 
-src-tauri/
-├── tauri.conf.json       # 窗口与打包配置
-├── capabilities/         # 权限白名单
-└── src/lib.rs            # 托盘与 Rust 命令
+```json
+{
+  "version": 1,
+  "documents": [
+    {
+      "document_id": "DESIGN-1",
+      "path": "design.md",
+      "kind": "design",
+      "status": "draft"
+    }
+  ],
+  "relations": [],
+  "tasks": []
+}
 ```
 
----
+文件路径相对于清单目录，也支持显式绝对路径。稳定文档 ID 用于匹配库内修订；名称相同不会自动合并。预览区分新增、已一致、来源变化、库内变化和双方冲突；冲突选择后生成新的固定预览。
 
-## 架构说明
+完整清单会在隔离快照中预检，再按最多 16 项、约 900 KB 分批写入，明确显示分批生效。中断保留已完成批次，续作复用幂等键。执行前复核来源哈希，执行后核对正文、关系和任务并保存交接。导入不能声明人工任务已验收；任务通过状态仍由正常任务流程处理。
 
-### 双窗口模型
+上限为 200 份资料、400 项关系与任务、16 MiB 正文总量；单份正文仍遵守核心大小约束。导入合并正文须先在来源文件整理，再重新预览。项目设置、权限、密钥、模型配置、系统启动项不从资料清单导入。
 
-配置了两个窗口，**同一份前端代码按窗口标签分流**：
+## 开发与验证
 
-| 窗口 | 用途 |
-| --- | --- |
-| `main` | 主界面：无边框、可拖拽标题栏、路由内容 |
-| `tray` | 托盘弹出菜单：独立小窗、失焦自动隐藏 |
+需使用已有 pnpm/Node、Rust 与 Tauri Windows 开发环境。安装依赖、启动开发服务器、构建安装包、分支和提交须遵循项目 AGENTS.md 与当前授权。
 
-托盘右键 → Rust 侧发出定位事件 → 主窗口计算坐标后弹出托盘菜单；托盘菜单中的操作通过事件反向通知主窗口。
-
-### 生命周期系统
-
-提供阶段化钩子，让初始化逻辑有明确落点：
-
-```
-mount（React 挂载完成） → ready（应用就绪）
+```powershell
+pnpm exec tsc -p tsconfig.app.json --noEmit
+pnpm exec tsc -p tsconfig.node.json --noEmit
+pnpm exec eslint .
+cargo test --workspace --offline --target-dir .agent/target --jobs 2
+cargo test --manifest-path src-tauri/Cargo.toml --lib --offline --target-dir .agent/target --jobs 2
+cargo clippy --workspace --all-targets --offline --target-dir .agent/target --jobs 2 -- -D warnings
 ```
 
-钩子支持优先级排序、一次性执行、卸载函数。同阶段按优先级顺序 `await` 执行，行为可预测。
+这些检查不启动真实桌面、不注册登录启动项，也不替代视觉和真实客户端验收。持久化、并发和权限测试使用项目内隔离目录；不要将测试脚本指向真实 Vault。
 
-内置两个阶段对应两个真实触发点（均在 `App.tsx` 的挂载 effect 内按序触发）：
+项目会话随主窗口页面释放；整页刷新会清理旧会话，旧页面尚未完成的打开请求不会占用新页面的会话名额。托盘页面加载保留主窗口会话。若更新前遇到 `SESSION_LIMIT`，加载更新后从托盘完整退出并重新启动桌面端；独立 Agent 服务无需重启。
 
-| 阶段 | 时机 | 典型用途 |
-| --- | --- | --- |
-| `mount` | React 挂载完成 | 注册全局事件监听、启动定时任务 |
-| `ready` | 挂载完成后 | 需要窗口就绪才能执行的动作（聚焦、置前） |
+界面说明与错误以标题/工具栏中的图标提供详情；长 Tooltip 按可用窗口宽度换行并留出边缘间距。设置采用无外框的紧凑行布局，窄容器时按需换行；搜索与历史合并在同一个 Combobox，清理入口位于底部。共享详情入口不再附加通用装饰图标；键盘焦点指示保留。中文输入期间保留本地组合文本，结束组合后再提交受控值；相关输入法修复已由用户验收。
 
-需要扩展时，在 `src/lifecycle/types.ts` 的 `LifecycleStage` 联合类型里加阶段，并在合适位置补上 `lifecycle.fire(...)`，`register` / `fire` 的实现无需改动。
+真实旧库的隔离副本已完成 schema 8 → 9 迁移、历史核对、审计、备份恢复、新 MCP 会话重连和普通计划导入验证。正式迁移、客户端切换和本项目计划入库也已通过软件固定预览、用户审批、回执与回读完成；隔离演练与正式操作的证据分别保留。
 
-### 状态与持久化
+服务已修正反复开关 SQLite 引发的读退化，保留最多 16 个近期项目只读连接，每请求仍校验当前身份与权限。1,000 文档 debug 测量中正文读取中位数约 12ms；相对历史直连仍有额外开销，性能专项验收尚未全部通过。
 
-- 全局状态用 React Context，value 统一经 `useMemo` 固定引用，避免无关状态引发全量重渲染
-- 用户偏好（主题、语言、标题、置顶状态等）持久化到 `localStorage`
-- 弹窗开关状态集中在根组件，通过 Context 下发
+当前协作计划、任务和交接以项目库内修订为准；被 Git 忽略的 `.agent/plan.md`、`.agent/plan-08/` 和 `.agent/reports/` 保留本地索引、历史计划及验证材料，不随源码提交。自托管 Vault、备份和旧源目录仍须保留，不得当作普通缓存清理。
 
-### 主题机制
-
-- CSS 变量驱动，所有颜色集中在 `App.css` 定义，亮/暗两套令牌
-- 首次启动跟随系统；用户手动切换后不再自动跟随
-- 切换无闪烁，状态与 DOM 始终一致
-
-### 国际化
-
-- 文案集中在 `src/lib/i18n.resource.ts`，新增文案改一处即可
-- 运行时可切换语言，无需重启
-- 未命中的 key 会回退为 key 本身，不会崩溃
-
-### 命令系统
-
-命令面板提供两种模式：
-
-- **普通模式** —— 页面跳转、设置打开、重载等常用操作
-- **高级模式** —— 输入 `@super` 前缀后执行扩展命令，支持前端动作与 Rust 命令两种执行方式
-
-命令以注册表形式管理，新增命令即插即用。
-
-### 日志
-
-`src/lib/logger.ts` 提供带级别过滤的日志模块：
-
-```ts
-import { createLogger } from "@/lib/logger";
-
-const log = createLogger("MyModule");
-log.debug("detail", { some: "data" });
-log.info("something happened");
-log.warn("recoverable problem");
-log.error("failed", error);
-```
-
-- 输出格式统一为 `[模块:级别]`，带颜色高亮，可按模块检索
-- **开发环境**输出全部级别；**生产构建**默认只保留 `warn` / `error`
-- 支持子 logger：`log.child("Sub")` → `[MyModule/Sub:info]`
-
-运行时切换级别（无需重新构建），在控制台执行：
-
-```js
-localStorage.setItem("app-log-level", "debug"); // 打开全部
-localStorage.removeItem("app-log-level");        // 恢复默认
-```
-
----
-
-## 开发约定
-
-### 样式
-
-- **shadcn 组件的样式覆盖请平铺写进 `className`**，由组件内的 `cn()`（`twMerge`）自动合并
-- `@layer components` 只用于纯自有元素；该层优先级低于 Tailwind 工具类，覆盖 shadcn 组件会静默失效
-- 重复出现 3 次以上的样式组合可收纳为组件类，统一维护在 `App.css`
-
-### shadcn 组件
-
-`src/components/ui/` 由 shadcn CLI 生成，请勿手动修改 —— 会被 `shadcn add/update` 覆盖。全局定制请改 `App.css` 中的设计令牌。
-
-### 权限
-
-Tauri 采用权限白名单机制。新增原生能力时，在 `src-tauri/capabilities/default.json` 中显式声明后前端才能调用。
-
----
-
-## 许可
-
-[MIT](LICENSE)
+表格分页末尾提供页码输入与跳转按钮，支持 Enter；游标列表按实际分页定位，超出范围时回落末页。首页直接展示交付内容与历史选择，并保留固定修订和方案入口。边距、对齐、搜索空白及托盘尺寸等修复已随对应阶段完成人工验收。

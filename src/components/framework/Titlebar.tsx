@@ -18,8 +18,11 @@ import TitlebarTitle from "./TitlebarTitle";
 import { useI18n } from "@/composables";
 import { useSettingsDialog } from "@/contexts/settings";
 import * as editorActions from "@/lib/editor.actions";
+import { desktop } from "@/lib/desktop-api";
+import { useWorkspaceI18n } from "@/composables/useWorkspaceI18n";
 
 export default function Titlebar() {
+  const w = useWorkspaceI18n();
   /* I18n */
   const { t } = useI18n();
   /* Theme */
@@ -38,7 +41,7 @@ export default function Titlebar() {
 
   return (
     <div
-      className="fixed top-0 z-50 flex h-8 w-screen flex-row items-center justify-between border-b border-neutral-400 bg-white pl-2 shadow-sm transition-colors duration-100 ease-in-out dark:border-neutral-600 dark:bg-black"
+      className="bg-background fixed top-0 z-50 flex h-9 w-screen flex-row items-center justify-between border-b pl-2"
       data-tauri-drag-region
     >
       <Menubar className="h-6 w-fit gap-1 rounded-none border-0 bg-transparent p-0 text-neutral-600 shadow-none transition-colors duration-100 ease-in-out dark:text-neutral-200">
@@ -49,7 +52,7 @@ export default function Titlebar() {
           <MenubarContent className="w-fit transition-all duration-100 ease-in-out">
             <MenubarItem
               onSelect={() => {
-                navigator("/");
+                navigator("/projects");
               }}
             >
               {t("Titlebar.menu.turnto.home")}
@@ -66,7 +69,9 @@ export default function Titlebar() {
               {t("Titlebar.menu.turnto.theme")}
               <ThemeIcon />
             </MenubarItem>
-            <MenubarItem>{t("Titlebar.menu.turnto.exit")}</MenubarItem>
+            <MenubarItem onSelect={() => void desktop("quit")}>
+              {t("Titlebar.menu.turnto.exit")}
+            </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
 
@@ -119,10 +124,10 @@ export default function Titlebar() {
           <MenubarContent className="w-fit transition-all duration-100 ease-in-out">
             <MenubarItem
               onSelect={() => {
-                navigator("/framework");
+                navigator("/services");
               }}
             >
-              {t("Titlebar.menu.about.framework")}
+              {w("服务状态")}
             </MenubarItem>
             <MenubarSeparator />
             <MenubarItem onSelect={openAbout}>

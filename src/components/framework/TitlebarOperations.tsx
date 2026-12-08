@@ -1,14 +1,6 @@
 import { Tooltip } from "./Tooltip";
 
-import {
-  Minus,
-  X,
-  Sun,
-  Moon,
-  Paperclip,
-  Square,
-  Copy,
-} from "lucide-react";
+import { Minus, X, Sun, Moon, Paperclip, Square, Copy } from "lucide-react";
 import { ThemeContext } from "@/contexts/theme";
 import { Separator } from "../ui/separator";
 import { useContext, useEffect, useState } from "react";
@@ -16,7 +8,7 @@ import { useLocalStorageState } from "ahooks";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import { useI18n } from "@/composables";
-import { WindowUtils } from "@/lib/window.utils";
+import { Button } from "@/components/ui/button";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("Titlebar");
@@ -48,7 +40,7 @@ async function handleOperation(operation: "minimize" | "close") {
       await currentWindow.minimize();
       break;
     case "close":
-      await WindowUtils.windowsQuit();
+      await currentWindow.close();
       break;
   }
 }
@@ -109,36 +101,45 @@ export default function TitlebarOperations() {
           className="mx-0.5 h-1/2 rounded bg-neutral-300 transition-colors duration-100 ease-in-out dark:bg-neutral-700"
         />
         <Tooltip content={t("Titlebar.operations.always-on-top.tooltip")}>
-          <span
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("Titlebar.operations.always-on-top.tooltip")}
             className={alwaysOnTop ? "titlebar-op is-pinned" : "titlebar-op"}
-            onMouseUp={() => {
+            onClick={() => {
               const next = !alwaysOnTop;
               setAlwaysOnTop(next);
               void currentWindow.setAlwaysOnTop(next);
             }}
           >
             <Paperclip className="titlebar-op-icon" />
-          </span>
+          </Button>
         </Tooltip>
         <Tooltip content={t("Titlebar.operations.theme.tooltip")}>
-          <span
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("Titlebar.operations.theme.tooltip")}
             className="titlebar-op"
-            onMouseUp={() => {
+            onClick={() => {
               setThemeMode(theme === "dark" ? "light" : "dark");
             }}
           >
             <ThemeIcon />
-          </span>
+          </Button>
         </Tooltip>
         <Tooltip content={t("Titlebar.operations.minimize.tooltip")}>
-          <span
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("Titlebar.operations.minimize.tooltip")}
             className="titlebar-op"
-            onMouseUp={() => {
+            onClick={() => {
               handleOperation("minimize");
             }}
           >
             <Minus className="titlebar-op-icon" />
-          </span>
+          </Button>
         </Tooltip>
         <Tooltip
           content={t(
@@ -147,24 +148,34 @@ export default function TitlebarOperations() {
               : "Titlebar.operations.maximize.tooltip"
           )}
         >
-          <span
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t(
+              maximized
+                ? "Titlebar.operations.restore.tooltip"
+                : "Titlebar.operations.maximize.tooltip"
+            )}
             className="titlebar-op"
-            onMouseUp={() => {
+            onClick={() => {
               void toggleMaximize().then(setMaximized);
             }}
           >
             <MaximizeIcon maximized={maximized} />
-          </span>
+          </Button>
         </Tooltip>
         <Tooltip content={t("Titlebar.operations.close.tooltip")}>
-          <span
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("Titlebar.operations.close.tooltip")}
             className="titlebar-op"
-            onMouseUp={() => {
+            onClick={() => {
               handleOperation("close");
             }}
           >
             <X className="titlebar-op-icon" />
-          </span>
+          </Button>
         </Tooltip>
       </div>
     </>

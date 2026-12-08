@@ -1,4 +1,4 @@
-import { useState, useContext, useCallback } from "react";
+import { useState, useContext, useCallback, useEffect } from "react";
 import { I18nTexts } from "../lib/i18n.resource";
 import { I18nContext } from "@/contexts/i18n";
 import { createLogger } from "@/lib/logger";
@@ -10,6 +10,21 @@ export function useI18nLogic() {
   const [lang, setLang] = useState<string>(
     localStorage.getItem("app-language") || "zh-CN"
   );
+  useEffect(() => {
+    const syncLanguage = (event: StorageEvent) => {
+      if (
+        event.key === "app-language" &&
+        event.newValue &&
+        event.newValue in I18nTexts
+      )
+        setLang(event.newValue);
+    };
+    window.addEventListener("storage", syncLanguage);
+    return () => window.removeEventListener("storage", syncLanguage);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const t = useCallback(
     (meaning: string) => {

@@ -42,7 +42,12 @@ export default function CommandMenu() {
   // cmdk 搜索值
   const [cmdkSearch, setCmdkSearch] = React.useState("");
 
-  const superCmd = useSuperCommand({ navigate: navigator, setLang, setTheme, openSettings });
+  const superCmd = useSuperCommand({
+    navigate: navigator,
+    setLang,
+    setTheme,
+    openSettings,
+  });
 
   // ── Super 模式判定 ────────────────────────────────────────
   const isSuperMode = cmdkSearch.startsWith(SUPER_PREFIX + " ");
@@ -57,7 +62,7 @@ export default function CommandMenu() {
       ? superCmd.commands.filter(
           (cmd) =>
             cmd.id.toLowerCase().includes(superQuery) ||
-            cmd.keywords.some((k) => k.toLowerCase().includes(superQuery)),
+            cmd.keywords.some((k) => k.toLowerCase().includes(superQuery))
         )
       : superCmd.commands
     : [];
@@ -65,7 +70,7 @@ export default function CommandMenu() {
   // ── 普通命令 ──────────────────────────────────────────────
   const commonItems: CommonItem[] = [
     {
-      value: "navigate::/",
+      value: "navigate::/projects",
       icon: Home,
       label: t("Command.turnto.home"),
       shortcut: "⌘H",
@@ -106,7 +111,6 @@ export default function CommandMenu() {
     } else if (symbol === "settings") {
       openSettings();
     } else if (symbol === "reload") {
-      navigator("/");
       window.location.reload();
     } else if (symbol === SUPER_CMD) {
       const item = superCmd.commands.find((c) => c.id === value);

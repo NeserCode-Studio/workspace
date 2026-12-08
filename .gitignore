@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+/target/
 dist
 dist-ssr
 *.local
@@ -27,8 +28,12 @@ dist-ssr
 .workbuddy/
 
 # Agent workspace data
+.agent/
 .agents/
 .omo/
+
+# Local Codex MCP configuration (machine-specific executable and vault paths)
+/.codex/config.toml
 
 # TypeScript incremental build cache
 *.tsbuildinfo
