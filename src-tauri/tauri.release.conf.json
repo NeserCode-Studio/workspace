@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": ["../.agent/release-sidecars/plan-mcp"],
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../public/fonts/harmonyos-sans-sc/LICENSE.txt": "licenses/HarmonyOS-Sans-SC.txt"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/installer-hooks.nsh"
+      }
+    }
+  }
+}

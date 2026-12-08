@@ -111,6 +111,31 @@ impl Drop for Fixture {
 fn document(id: &str, revision: i64, kind: &str, status: &str) -> Value {
     json!({"op":"document","change":{"document_id":id,"expected_revision":revision,"title":id,"kind":kind,"status":status,"body":format!("revision {revision}"),"source":null}})
 }
+
+#[tokio::test]
+async fn installer_helper_waits_for_exit_and_preserves_state() {
+    let mut f = Fixture::new().await;
+    let state = f.root.join("state");
+    let credential = fs::read(state.join("desktop.credential")).unwrap();
+    let key = f.project("kept").await;
+    workspace_service::stop_host(&state).await.unwrap();
+    assert!(f.child.as_mut().unwrap().try_wait().unwrap().is_some());
+    f.child = None;
+    assert_eq!(
+        fs::read(state.join("desktop.credential")).unwrap(),
+        credential
+    );
+    workspace_service::stop_host(&state).await.unwrap();
+    f.start().await;
+    assert!(f
+        .call(json!({"op":"projects"}))
+        .await
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["project_key"] == key));
+    f.stop().await;
+}
 fn prepare(project: &str, key: &str, operation: Value) -> Value {
     json!({"op":"agent","project_id":project,"command":{"method":"prepare","request":{"reason":"验证服务写入边界","changes":{"idempotency_key":key,"actor":"local_review","operations":[operation]}}}})
 }

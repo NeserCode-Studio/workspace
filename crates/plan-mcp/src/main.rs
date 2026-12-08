@@ -105,7 +105,12 @@ impl Options {
 }
 
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let options = Options::parse(std::env::args().skip(1)).map_err(std::io::Error::other)?;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(directory) = maintenance_directory(&args).map_err(std::io::Error::other)? {
+        workspace_service::stop_host(&directory).await?;
+        return Ok(());
+    }
+    let options = Options::parse(args).map_err(std::io::Error::other)?;
     let credential = transport::read_credential(&options.credential)?;
     let server = remote::RemoteServer::connect(credential, options.project, options.policy).await?;
     let running = server.clone().serve(rmcp::transport::stdio()).await?;
@@ -123,6 +128,16 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+fn maintenance_directory(args: &[String]) -> Result<Option<PathBuf>, String> {
+    if args.first().map(String::as_str) != Some("stop-service") {
+        return Ok(None);
+    }
+    if args.len() != 3 || args[1] != "--state" || !PathBuf::from(&args[2]).is_absolute() {
+        return Err("use plan-mcp stop-service --state <absolute-service-directory>".into());
+    }
+    Ok(Some(PathBuf::from(&args[2])))
+}
+
 #[tokio::main]
 async fn main() -> std::process::ExitCode {
     match run().await {
@@ -131,5 +146,27 @@ async fn main() -> std::process::ExitCode {
             eprintln!("plan-mcp: {error}");
             std::process::ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod maintenance_tests {
+    use super::*;
+    #[test]
+    fn requires_explicit_absolute_state_and_no_extra_flags() {
+        let args = |values: &[&str]| values.iter().map(|s| (*s).into()).collect::<Vec<String>>();
+        assert!(maintenance_directory(&args(&["serve"])).unwrap().is_none());
+        assert!(maintenance_directory(&args(&["stop-service"])).is_err());
+        assert!(maintenance_directory(&args(&["stop-service", "--state", "relative"])).is_err());
+        let absolute = std::env::current_dir().unwrap().join(".agent/tmp/service");
+        assert_eq!(
+            maintenance_directory(&[
+                "stop-service".into(),
+                "--state".into(),
+                absolute.to_string_lossy().into()
+            ])
+            .unwrap(),
+            Some(absolute)
+        );
     }
 }

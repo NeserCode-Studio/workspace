@@ -150,6 +150,20 @@ pub struct Service {
 }
 
 impl Service {
+    /// Opt in only for desktop state stored immediately below its portable data root.
+    pub fn open_portable(directory: impl AsRef<Path>, pipe: &str) -> ServiceResult<Self> {
+        let service = Self::open(directory, pipe)?;
+        let root = service
+            .directory
+            .parent()
+            .ok_or_else(|| fault("missing data root"))?;
+        crate::portable::relocate(
+            &mut *service.registry.lock().map_err(|_| lock_error())?,
+            root,
+        )?;
+        Ok(service)
+    }
+
     pub fn open(directory: impl AsRef<Path>, pipe: &str) -> ServiceResult<Self> {
         if !pipe.starts_with(r"\\.\pipe\") || pipe.len() > 240 {
             return Err(fault("invalid local pipe name"));

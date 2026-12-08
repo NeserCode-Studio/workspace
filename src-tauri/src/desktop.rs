@@ -517,7 +517,8 @@ pub fn service_mode() -> bool {
             return Err("unexpected service arguments".into());
         }
         #[cfg(windows)]
-        tokio::runtime::Runtime::new()?.block_on(workspace_service::run_host(&root, &pipe))?;
+        tokio::runtime::Runtime::new()?
+            .block_on(workspace_service::run_portable_host(&root, &pipe))?;
         #[cfg(not(windows))]
         return Err("Windows required".into());
         Ok(())

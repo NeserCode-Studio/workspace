@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "release:prepare": "pwsh -NoProfile -File scripts/Prepare-Release.ps1",
+    "release:build": "pwsh -NoProfile -File scripts/Build-Release.ps1",
     "preview": "vite preview",
     "tauri": "tauri",
     "lint": "eslint .",
